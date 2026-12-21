@@ -27,6 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useLanguage } from "@/components/LanguageProvider";
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -42,6 +43,7 @@ function displayName(profile: Profile | null, user: User): string {
 }
 
 export default function DashboardPage() {
+  const { t } = useLanguage();
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -74,7 +76,7 @@ export default function DashboardPage() {
       })
       .catch((err) => {
         if (!mounted) return;
-        setAuthError(errorMessage(err, "Could not check your session."));
+        setAuthError(errorMessage(err, t("Could not check your session.")));
         setAuthLoading(false);
       });
 
@@ -115,12 +117,12 @@ export default function DashboardPage() {
       setMyProblems((problemsResult.data as Problem[] | null) ?? []);
     } catch (err) {
       setDataError(
-        errorMessage(err, "Could not load your dashboard. Please refresh and try again.")
+        errorMessage(err, t("Could not load your dashboard. Please refresh and try again."))
       );
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const userId = session?.user?.id;
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function DashboardPage() {
     if (!supabase) return;
     const trimmed = email.trim();
     if (!trimmed) {
-      setAuthError("Enter your email address first.");
+      setAuthError(t("Enter your email address first."));
       return;
     }
     setSendingLink(true);
@@ -147,7 +149,7 @@ export default function DashboardPage() {
       if (error) throw error;
       setLinkSent(true);
     } catch (err) {
-      setAuthError(errorMessage(err, "Could not send the sign-in link. Please try again."));
+      setAuthError(errorMessage(err, t("Could not send the sign-in link. Please try again.")));
     } finally {
       setSendingLink(false);
     }
@@ -165,7 +167,7 @@ export default function DashboardPage() {
       if (error) throw error;
       // On success the browser redirects to Google; nothing more to do here.
     } catch (err) {
-      setAuthError(errorMessage(err, "Could not start Google sign-in. Please try again."));
+      setAuthError(errorMessage(err, t("Could not start Google sign-in. Please try again.")));
       setGoogleLoading(false);
     }
   }
@@ -181,7 +183,7 @@ export default function DashboardPage() {
       setProfile(null);
       setMyProblems([]);
     } catch (err) {
-      setAuthError(errorMessage(err, "Could not sign out. Please try again."));
+      setAuthError(errorMessage(err, t("Could not sign out. Please try again.")));
     } finally {
       setSigningOut(false);
     }
@@ -193,7 +195,7 @@ export default function DashboardPage() {
       <main className="mx-auto flex w-full max-w-5xl items-center justify-center px-4 py-24">
         <p className="inline-flex items-center gap-2 text-muted-foreground" role="status">
           <Loader2 className="h-5 w-5 animate-spin text-gold-dark" aria-hidden="true" />
-          Loading your dashboard…
+          {t("Loading your dashboard…")}
         </p>
       </main>
     );
@@ -206,12 +208,10 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TriangleAlert className="h-5 w-5 text-gold-dark" aria-hidden="true" />
-              Sign-in is not configured yet
+              {t("Sign-in is not configured yet")}
             </CardTitle>
             <CardDescription>
-              This Shonali site is running without a Supabase backend, so
-              accounts and personal dashboards are unavailable. You can still
-              browse problems, heroes and grants.
+              {t("This Shonali site is running without a Supabase backend, so accounts and personal dashboards are unavailable. You can still browse problems, heroes and grants.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -227,13 +227,13 @@ export default function DashboardPage() {
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild className="bg-gold font-semibold text-black hover:bg-gold-light">
-                <Link href="/problems">Browse problems</Link>
+                <Link href="/problems">{t("Browse problems")}</Link>
               </Button>
               <Button
                 asChild
                 className="border border-gold/60 bg-white font-semibold text-foreground hover:bg-gold/10"
               >
-                <Link href="/leaderboard">View leaderboard</Link>
+                <Link href="/leaderboard">{t("View leaderboard")}</Link>
               </Button>
             </div>
           </CardContent>
@@ -247,22 +247,21 @@ export default function DashboardPage() {
       <main className="mx-auto w-full max-w-xl px-4 py-12 sm:py-16">
         <div className="mb-8 text-center">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
-            Shonali Heroes
+            {t("Shonali Heroes")}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
-            Welcome back, hero
+            {t("Welcome back, hero")}
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Sign in to track your reported problems, upvotes and Hero Points.
-            No password needed.
+            {t("Sign in to track your reported problems, upvotes and Hero Points. No password needed.")}
           </p>
         </div>
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Sign in</CardTitle>
+            <CardTitle>{t("Sign in")}</CardTitle>
             <CardDescription>
-              We will email you a magic sign-in link, or continue with Google.
+              {t("We will email you a magic sign-in link, or continue with Google.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -271,14 +270,12 @@ export default function DashboardPage() {
                 className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
                 role="status"
               >
-                Check your inbox — we sent a sign-in link to{" "}
-                <span className="font-semibold">{email.trim()}</span>. Open it
-                on this device to reach your dashboard.
+                {t("Check your inbox — we sent a sign-in link to {email}. Open it on this device to reach your dashboard.", { email: email.trim() })}
               </p>
             ) : (
               <form onSubmit={handleMagicLink} className="space-y-3">
                 <label htmlFor="dashboard-email" className="block text-sm font-medium">
-                  Email address
+                  {t("Email address")}
                 </label>
                 <Input
                   id="dashboard-email"
@@ -300,7 +297,7 @@ export default function DashboardPage() {
                   ) : (
                     <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
                   )}
-                  {sendingLink ? "Sending link…" : "Email me a magic link"}
+                  {sendingLink ? t("Sending link…") : t("Email me a magic link")}
                 </Button>
               </form>
             )}
@@ -308,7 +305,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1 bg-border" />
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                or
+                {t("or")}
               </span>
               <span className="h-px flex-1 bg-border" />
             </div>
@@ -329,7 +326,7 @@ export default function DashboardPage() {
                   G
                 </span>
               )}
-              {googleLoading ? "Redirecting to Google…" : "Continue with Google"}
+              {googleLoading ? t("Redirecting to Google…") : t("Continue with Google")}
             </Button>
 
             {authError && (
@@ -372,7 +369,7 @@ export default function DashboardPage() {
           </span>
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              {name}
+              {t(name)}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -394,7 +391,7 @@ export default function DashboardPage() {
           <Button asChild className="bg-gold font-semibold text-black hover:bg-gold-light">
             <Link href="/scan">
               <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-              Report a problem
+              {t("Report a problem")}
             </Link>
           </Button>
           <Button
@@ -408,7 +405,7 @@ export default function DashboardPage() {
             ) : (
               <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? t("Signing out…") : t("Sign out")}
           </Button>
         </div>
       </header>
@@ -428,31 +425,30 @@ export default function DashboardPage() {
           role="status"
         >
           <Loader2 className="h-5 w-5 animate-spin text-gold-dark" aria-hidden="true" />
-          Loading your problems and points…
+          {t("Loading your problems and points…")}
         </p>
       ) : dataError ? (
         <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-6 py-8 text-center">
-          <p className="font-semibold text-red-800">Something went wrong</p>
+          <p className="font-semibold text-red-800">{t("Something went wrong")}</p>
           <p className="mx-auto mt-2 max-w-md text-sm text-red-700">{dataError}</p>
           <Button
             type="button"
             onClick={() => void loadUserData(user.id)}
             className="mt-5 bg-gold font-semibold text-black hover:bg-gold-light"
           >
-            Try again
+            {t("Try again")}
           </Button>
         </div>
       ) : (
         <>
           {!profile && (
             <p className="mt-6 rounded-lg bg-gold/10 px-4 py-3 text-sm text-yellow-900">
-              Your hero profile has not been created yet — your Hero Points
-              will appear here once it is set up.
+              {t("Your hero profile has not been created yet — your Hero Points will appear here once it is set up.")}
             </p>
           )}
 
           <section
-            aria-label="Your stats"
+            aria-label={t("Your stats")}
             className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
             {stats.map(({ label, value, icon: Icon }) => (
@@ -465,16 +461,16 @@ export default function DashboardPage() {
                     <span className="block text-2xl font-extrabold text-foreground">
                       {value.toLocaleString()}
                     </span>
-                    <span className="block text-sm text-muted-foreground">{label}</span>
+                    <span className="block text-sm text-muted-foreground">{t(label)}</span>
                   </span>
                 </CardContent>
               </Card>
             ))}
           </section>
 
-          <section aria-label="Your reported problems" className="mt-10">
+          <section aria-label={t("Your reported problems")} className="mt-10">
             <h2 className="text-xl font-bold text-foreground">
-              Your reported problems{" "}
+              {t("Your reported problems")}{" "}
               <span className="text-base font-medium text-muted-foreground">
                 ({myProblems.length})
               </span>
@@ -486,11 +482,10 @@ export default function DashboardPage() {
                   aria-hidden="true"
                 />
                 <p className="mt-4 font-semibold text-foreground">
-                  You have not reported a problem yet
+                  {t("You have not reported a problem yet")}
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                  Spot a broken road, a dry tube well, or a flooded lane?
-                  Report it and earn Hero Points when your community upvotes it.
+                  {t("Spot a broken road, a dry tube well, or a flooded lane? Report it and earn Hero Points when your community upvotes it.")}
                 </p>
                 <Button
                   asChild
@@ -498,7 +493,7 @@ export default function DashboardPage() {
                 >
                   <Link href="/scan">
                     <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-                    Report your first problem
+                    {t("Report your first problem")}
                   </Link>
                 </Button>
               </div>
