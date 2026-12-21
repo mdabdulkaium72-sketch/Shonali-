@@ -4,6 +4,7 @@ import { PlusCircle } from "lucide-react";
 import { getProblems } from "@/lib/data";
 import ProblemsExplorer from "@/components/ProblemsExplorer";
 import { Button } from "@/components/ui/button";
+import { T } from "@/components/LanguageProvider";
 
 export const metadata: Metadata = {
   title: "Community Problems — Shonali",
@@ -21,15 +22,13 @@ export default async function ProblemsPage() {
       <header className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
-            Shonali · Golden communities
+            <T en="Shonali · Golden communities" />
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Community Problems
+            <T en="Community Problems" />
           </h1>
           <p className="mt-3 text-base text-muted-foreground">
-            Real problems reported by real people — from broken tube wells to
-            flooded roads. Search, filter, upvote what matters most, and help
-            your community shine.
+            <T en="Real problems reported by real people — from broken tube wells to flooded roads. Search, filter, upvote what matters most, and help your community shine." />
           </p>
         </div>
         <Button
@@ -38,7 +37,7 @@ export default async function ProblemsPage() {
         >
           <Link href="/scan">
             <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-            Report a problem
+            <T en="Report a problem" />
           </Link>
         </Button>
       </header>
