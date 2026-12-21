@@ -5,7 +5,7 @@ import type { ScanResult } from "@/lib/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = "gemini-1.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 function fail(status: number, error: string) {
