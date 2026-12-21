@@ -13,6 +13,7 @@ import {
 import { getProblem, getSolutions } from "@/lib/data";
 import type { Solution } from "@/lib/types";
 import UpvoteButton from "@/components/UpvoteButton";
+import { T } from "@/components/LanguageProvider";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -110,7 +111,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-dark hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to all problems
+        <T en="Back to all problems" />
       </Link>
 
       {/* Hero */}
@@ -129,7 +130,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <Sparkles className="h-10 w-10 text-gold-dark" aria-hidden="true" />
             <p className="text-sm font-medium text-yellow-900">
-              {problem.category ?? "Community problem"}
+              <T en={problem.category ?? "Community problem"} />
             </p>
           </div>
         )}
@@ -139,11 +140,11 @@ export default async function ProblemDetailPage({ params }: PageProps) {
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {problem.category && (
           <Badge className="border-gold/50 bg-gold text-black hover:bg-gold">
-            {problem.category}
+            <T en={problem.category} />
           </Badge>
         )}
         <Badge className={`border ${statusClasses(problem.status)} hover:bg-transparent`}>
-          {prettyStatus(problem.status)}
+          <T en={prettyStatus(problem.status)} />
         </Badge>
       </div>
 
@@ -172,7 +173,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
         {reportedOn && (
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-4 w-4 text-gold-dark" aria-hidden="true" />
-            Reported {reportedOn}
+            <T en="Reported {date}" vars={{ date: reportedOn }} />
           </span>
         )}
       </div>
@@ -184,7 +185,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
       {/* Description */}
       {problem.description && (
         <section aria-label="Problem description" className="mt-8">
-          <h2 className="text-xl font-bold text-foreground">About this problem</h2>
+          <h2 className="text-xl font-bold text-foreground"><T en="About this problem" /></h2>
           <p className="mt-3 whitespace-pre-line leading-relaxed text-foreground/90">
             {problem.description}
           </p>
@@ -197,10 +198,10 @@ export default async function ProblemDetailPage({ params }: PageProps) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Sparkles className="h-5 w-5 text-gold-dark" aria-hidden="true" />
-              AI Diagnosis
+              <T en="AI Diagnosis" />
             </CardTitle>
             <CardDescription>
-              An AI-assisted assessment of the likely cause and severity.
+              <T en="An AI-assisted assessment of the likely cause and severity." />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -210,8 +211,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                AI diagnosis is pending for this report. Check back soon — or
-                share a solution below if you know how to fix it.
+                <T en="AI diagnosis is pending for this report. Check back soon — or share a solution below if you know how to fix it." />
               </p>
             )}
           </CardContent>
@@ -222,7 +222,7 @@ export default async function ProblemDetailPage({ params }: PageProps) {
       <section aria-label="Solutions" className="mt-10">
         <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
           <Lightbulb className="h-5 w-5 text-gold-dark" aria-hidden="true" />
-          Solutions{" "}
+          <T en="Solutions" />{" "}
           <span className="text-base font-medium text-muted-foreground">
             ({solutions.length})
           </span>
@@ -230,10 +230,9 @@ export default async function ProblemDetailPage({ params }: PageProps) {
 
         {solutions.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-gold/50 bg-gold/5 px-6 py-10 text-center">
-            <p className="font-semibold text-foreground">No solutions yet</p>
+            <p className="font-semibold text-foreground"><T en="No solutions yet" /></p>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Know a fix that worked in your community? Solutions shared here
-              help other places solve the same problem faster.
+              <T en="Know a fix that worked in your community? Solutions shared here help other places solve the same problem faster." />
             </p>
           </div>
         ) : (
@@ -248,14 +247,14 @@ export default async function ProblemDetailPage({ params }: PageProps) {
                       {solution.verified && (
                         <Badge className="border-green-200 bg-green-100 text-green-800 hover:bg-green-100">
                           <BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                          Verified
+                          <T en="Verified" />
                         </Badge>
                       )}
                     </div>
                     {solution.country && (
                       <CardDescription className="inline-flex items-center gap-1.5">
                         <MapPin className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
-                        Proven in {solution.country}
+                        <T en="Proven in {country}" vars={{ country: solution.country }} />
                       </CardDescription>
                     )}
                   </CardHeader>
