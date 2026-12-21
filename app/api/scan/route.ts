@@ -12,7 +12,8 @@ function fail(status: number, error: string) {
   return NextResponse.json({ ok: false, error }, { status });
 }
 
-function buildPrompt(description: string, category: string, country: string, city: string) {
+function buildPrompt(description: string, category: string, country: string, city: string, language: string) {
+  const bangla = language === "bn";
   return [
     "You are Shonali, an AI assistant that diagnoses hyperlocal community problems anywhere in the world",
     "(water, roads, waste, electricity, health access, safety, etc.) and proposes practical, low-cost,",
@@ -22,6 +23,9 @@ function buildPrompt(description: string, category: string, country: string, cit
     category ? `User-selected category: ${category}` : "",
     country || city ? `Location: ${[city, country].filter(Boolean).join(", ")}` : "",
     "",
+    bangla
+      ? "IMPORTANT: Write the title, diagnosis, steps, estimated_cost and safety_warnings in Bangla (বাংলা script), in simple everyday language. Keep \"category\" and \"severity\" exactly as the English enum values specified below — do not translate them."
+      : "Write the title, diagnosis, steps, estimated_cost and safety_warnings in English. Keep \"category\" and \"severity\" exactly as the English enum values specified below.",
     "Analyse the photo (if any) and description. Respond with ONLY a JSON object, no markdown fences,",
     "with exactly these keys:",
     `{"title": "short problem title (max 80 chars)",`,
@@ -73,6 +77,7 @@ export async function POST(req: NextRequest) {
   let category = "";
   let country = "";
   let city = "";
+  let language = "bn";
   let imageBase64: string | null = null;
   let imageMime = "image/jpeg";
 
@@ -84,6 +89,7 @@ export async function POST(req: NextRequest) {
       category = String(form.get("category") ?? "");
       country = String(form.get("country") ?? "");
       city = String(form.get("city") ?? "");
+      language = String(form.get("language") ?? "bn");
       const image = form.get("image");
       if (image instanceof File && image.size > 0) {
         if (image.size > MAX_IMAGE_BYTES) return fail(413, "Image is too large (max 8 MB).");
@@ -97,6 +103,7 @@ export async function POST(req: NextRequest) {
       category = String(body.category ?? "");
       country = String(body.country ?? "");
       city = String(body.city ?? "");
+      language = String(body.language ?? "bn");
       if (typeof body.imageBase64 === "string" && body.imageBase64) {
         imageBase64 = body.imageBase64.replace(/^data:[^;]+;base64,/, "");
         imageMime = String(body.imageMime ?? "image/jpeg");
@@ -112,7 +119,7 @@ export async function POST(req: NextRequest) {
   }
 
   const parts: Record<string, unknown>[] = [
-    { text: buildPrompt(description.trim(), category, country, city) },
+    { text: buildPrompt(description.trim(), category, country, city, language) },
   ];
   if (imageBase64) {
     parts.push({ inline_data: { mime_type: imageMime, data: imageBase64 } });
