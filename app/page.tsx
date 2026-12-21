@@ -15,6 +15,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { T } from "@/components/LanguageProvider";
 import {
   Card,
   CardContent,
@@ -111,19 +112,17 @@ export default function HomePage() {
         <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8">
           <Badge className="border-gold/40 bg-gold/10 text-gold hover:bg-gold/10">
             <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            Community problem-solving, powered by AI
+            <T en="Community problem-solving, powered by AI" />
           </Badge>
 
           <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            See a problem. <span className="text-gold">Scan it.</span>
-            <br className="hidden sm:block" /> Solve it together.
+            <T en="See a problem." />{" "}
+            <span className="text-gold"><T en="Scan it." /></span>
+            <br className="hidden sm:block" /> <T en="Solve it together." />
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-            Shonali turns a single photo into a clear diagnosis and a public,
-            mappable report — so broken roads, blocked drains, and neglected
-            corners of your neighbourhood finally get seen, prioritised, and
-            fixed.
+            <T en="Shonali turns a single photo into a clear diagnosis and a public, mappable report — so broken roads, blocked drains, and neglected corners of your neighbourhood finally get seen, prioritised, and fixed." />
           </p>
 
           <div className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
@@ -132,20 +131,20 @@ export default function HomePage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 text-base font-semibold text-neutral-950 shadow-lg shadow-gold/20 transition hover:bg-gold/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 sm:w-auto"
             >
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
-              Scan a problem
+              <T en="Scan a problem" />
             </Link>
             <Link
               href="/map"
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-neutral-700 bg-white/5 px-6 py-3 text-base font-semibold text-white transition hover:border-gold/60 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 sm:w-auto"
             >
               <MapPin className="h-5 w-5" aria-hidden="true" />
-              View the map
+              <T en="View the map" />
             </Link>
             <Link
               href="/problems"
               className="inline-flex w-full items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-semibold text-neutral-200 transition hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 sm:w-auto"
             >
-              Browse problems
+              <T en="Browse problems" />
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
@@ -153,15 +152,15 @@ export default function HomePage() {
           <ul className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-neutral-400">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-gold" aria-hidden="true" />
-              Instant AI diagnosis
+              <T en="Instant AI diagnosis" />
             </li>
             <li className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
-              Safety warnings included
+              <T en="Safety warnings included" />
             </li>
             <li className="flex items-center gap-2">
               <Globe className="h-4 w-4 text-gold" aria-hidden="true" />
-              Works in any city, anywhere
+              <T en="Works in any city, anywhere" />
             </li>
           </ul>
         </div>
@@ -171,14 +170,13 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-gold">
-            What Shonali does
+            <T en="What Shonali does" />
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Everything a community needs to fix what&apos;s broken
+            <T en="Everything a community needs to fix what's broken" />
           </h2>
           <p className="mt-4 text-neutral-600">
-            Reporting a problem used to mean phone calls, paperwork, and
-            waiting. Shonali makes it as simple as taking a photo.
+            <T en="Reporting a problem used to mean phone calls, paperwork, and waiting. Shonali makes it as simple as taking a photo." />
           </p>
         </div>
 
@@ -195,9 +193,9 @@ export default function HomePage() {
                     aria-hidden="true"
                   />
                 </div>
-                <CardTitle className="text-xl">{feature.title}</CardTitle>
+                <CardTitle className="text-xl"><T en={feature.title} /></CardTitle>
                 <CardDescription className="text-base leading-relaxed">
-                  {feature.description}
+                  <T en={feature.description} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -205,7 +203,7 @@ export default function HomePage() {
                   href={feature.href}
                   className="inline-flex items-center gap-1.5 font-semibold text-neutral-900 underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold"
                 >
-                  {feature.cta}
+                  <T en={feature.cta} />
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </CardContent>
@@ -219,10 +217,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-widest text-gold">
-              How it works
+              <T en="How it works" />
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              From photo to fix in three steps
+              <T en="From photo to fix in three steps" />
             </h2>
           </div>
 
@@ -240,12 +238,12 @@ export default function HomePage() {
                     />
                   </div>
                   <span className="text-sm font-bold uppercase tracking-widest text-neutral-400">
-                    {item.step}
+                    <T en={item.step} />
                   </span>
                 </div>
-                <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
+                <h3 className="mt-5 text-lg font-bold"><T en={item.title} /></h3>
                 <p className="mt-2 leading-relaxed text-neutral-600">
-                  {item.description}
+                  <T en={item.description} />
                 </p>
               </li>
             ))}
@@ -259,10 +257,10 @@ export default function HomePage() {
           {stats.map((stat) => (
             <div key={stat.label} className="text-center">
               <p className="text-4xl font-extrabold tracking-tight text-gold sm:text-5xl">
-                {stat.value}
+                <T en={stat.value} />
               </p>
               <p className="mx-auto mt-2 max-w-[12rem] text-sm leading-relaxed text-neutral-400">
-                {stat.label}
+                <T en={stat.label} />
               </p>
             </div>
           ))}
@@ -277,11 +275,10 @@ export default function HomePage() {
             className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 rotate-12 text-neutral-950/10"
           />
           <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Your neighbourhood won&apos;t fix itself. Start with one photo.
+            <T en="Your neighbourhood won't fix itself. Start with one photo." />
           </h2>
           <p className="relative mx-auto mt-4 max-w-xl font-medium text-neutral-800">
-            Scan the first problem you see today, publish it to the map, and
-            invite your community to solve it with you.
+            <T en="Scan the first problem you see today, publish it to the map, and invite your community to solve it with you." />
           </p>
           <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
@@ -289,13 +286,13 @@ export default function HomePage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-neutral-950 px-6 py-3 text-base font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 focus-visible:ring-offset-gold sm:w-auto"
             >
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
-              Scan a problem now
+              <T en="Scan a problem now" />
             </Link>
             <Link
               href="/problems"
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-neutral-950/70 px-6 py-3 text-base font-semibold text-neutral-950 transition hover:bg-neutral-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 focus-visible:ring-offset-gold sm:w-auto"
             >
-              See community problems
+              <T en="See community problems" />
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
