@@ -231,13 +231,16 @@ const seedGrants: Grant[] = [
 ];
 
 async function query<T>(run: () => PromiseLike<{ data: T | null; error: unknown }>, fallback: T): Promise<T> {
+  // Seed data is only for local/demo builds without Supabase configured.
+  // On the live site a failed query must show an honest empty state,
+  // never fake problems/grants/people.
   if (!supabase) return fallback;
   try {
     const { data, error } = await run();
-    if (error || data === null) return fallback;
+    if (error || data === null) return [] as T;
     return data;
   } catch {
-    return fallback;
+    return [] as T;
   }
 }
 
@@ -253,10 +256,10 @@ export async function getProblem(id: string): Promise<Problem | null> {
   if (!supabase) return seed;
   try {
     const { data, error } = await supabase.from("problems").select("*").eq("id", id).single();
-    if (error || !data) return seed;
+    if (error || !data) return null;
     return data as Problem;
   } catch {
-    return seed;
+    return null;
   }
 }
 
