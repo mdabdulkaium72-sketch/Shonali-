@@ -29,6 +29,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type ScanResponse =
   | { ok: true; result: ScanResult }
@@ -63,6 +64,7 @@ function parseCoordinate(value: string): number | null {
 }
 
 export default function ScanPage() {
+  const { lang, t } = useLanguage();
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [description, setDescription] = useState("");
@@ -105,11 +107,11 @@ export default function ScanPage() {
       return;
     }
     if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file (JPG, PNG, WebP, …).");
+      setError(t("Please choose an image file (JPG, PNG, WebP, …)."));
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setError("That image is larger than 10 MB. Please choose a smaller photo.");
+      setError(t("That image is larger than 10 MB. Please choose a smaller photo."));
       return;
     }
     setPhoto(file);
@@ -124,7 +126,7 @@ export default function ScanPage() {
   function handleUseMyLocation() {
     setError(null);
     if (!("geolocation" in navigator)) {
-      setError("Geolocation is not supported by this browser.");
+      setError(t("Geolocation is not supported by this browser."));
       return;
     }
     setIsLocating(true);
@@ -136,7 +138,7 @@ export default function ScanPage() {
       },
       () => {
         setError(
-          "We couldn't get your location. You can type the coordinates manually, or leave them blank."
+          t("We couldn't get your location. You can type the coordinates manually, or leave them blank.")
         );
         setIsLocating(false);
       },
@@ -147,21 +149,21 @@ export default function ScanPage() {
   /** Returns an error message when the form is invalid, otherwise null. */
   function validateForm(): string | null {
     if (!photo && !description.trim()) {
-      return "Add a photo, a description, or both so the AI has something to analyse.";
+      return t("Add a photo, a description, or both so the AI has something to analyse.");
     }
     if (!country.trim() || !city.trim()) {
-      return "Please add the country and city where the problem is.";
+      return t("Please add the country and city where the problem is.");
     }
     const lat = parseCoordinate(latitude);
     const lng = parseCoordinate(longitude);
     if ((lat === null) !== (lng === null)) {
-      return "Latitude and longitude must be provided together, or both left blank.";
+      return t("Latitude and longitude must be provided together, or both left blank.");
     }
     if (lat !== null && (Number.isNaN(lat) || lat < -90 || lat > 90)) {
-      return "Latitude must be a number between -90 and 90.";
+      return t("Latitude must be a number between -90 and 90.");
     }
     if (lng !== null && (Number.isNaN(lng) || lng < -180 || lng > 180)) {
-      return "Longitude must be a number between -180 and 180.";
+      return t("Longitude must be a number between -180 and 180.");
     }
     return null;
   }
@@ -186,6 +188,7 @@ export default function ScanPage() {
     if (category) formData.append("category", category);
     formData.append("country", country.trim());
     formData.append("city", city.trim());
+    formData.append("language", lang);
     const lat = parseCoordinate(latitude);
     const lng = parseCoordinate(longitude);
     if (lat !== null && lng !== null) {
@@ -208,18 +211,18 @@ export default function ScanPage() {
 
       if (!data) {
         setError(
-          `The scanner returned an unexpected response (HTTP ${response.status}). Please try again.`
+          t("The scanner returned an unexpected response (HTTP {status}). Please try again.", { status: response.status })
         );
         return;
       }
       if (!data.ok) {
-        setError(data.error || "The scan failed. Please try again.");
+        setError(data.error || t("The scan failed. Please try again."));
         return;
       }
       setResult(data.result);
     } catch {
       setError(
-        "We couldn't reach the scanner. Check your connection and try again."
+        t("We couldn't reach the scanner. Check your connection and try again.")
       );
     } finally {
       setIsScanning(false);
@@ -246,7 +249,7 @@ export default function ScanPage() {
 
       if (userError || !user) {
         setPublishError(
-          "You need to sign in before publishing a problem to the community. Please sign in, then press “Publish problem” again — your scan result will stay on this page."
+          t("You need to sign in before publishing a problem to the community. Please sign in, then press “Publish problem” again — your scan result will stay on this page.")
         );
         return;
       }
@@ -264,7 +267,7 @@ export default function ScanPage() {
           .upload(path, photo, { contentType: photo.type, upsert: false });
         if (uploadError) {
           setPublishError(
-            `Photo upload failed: ${uploadError.message}. Check that the "problem-images" storage bucket exists (see supabase/schema.sql), then try again.`
+            t('Photo upload failed: {message}. Check that the "problem-images" storage bucket exists (see supabase/schema.sql), then try again.', { message: uploadError.message })
           );
           return;
         }
@@ -275,7 +278,7 @@ export default function ScanPage() {
         .from("problems")
         .insert({
           user_id: user.id,
-          title: result.title?.trim() || "Community problem",
+          title: result.title?.trim() || t("Community problem"),
           description: description.trim() || result.diagnosis,
           category: result.category || category || "Other",
           image_url: imageUrl,
@@ -287,17 +290,17 @@ export default function ScanPage() {
           // ai_diagnosis is a text column: store a readable summary of the
           // structured result (severity, steps, cost, safety warnings).
           ai_diagnosis: [
-            `Severity: ${result.severity}. ${result.diagnosis}`,
+            `${t("Severity")}: ${t(result.severity)}. ${result.diagnosis}`,
             result.steps.length > 0
-              ? `Recommended steps: ${result.steps
+              ? `${t("Recommended steps")}: ${result.steps
                   .map((step, index) => `${index + 1}. ${step}`)
                   .join(" ")}`
               : null,
             result.estimated_cost
-              ? `Estimated cost: ${result.estimated_cost}.`
+              ? `${t("Estimated cost:")} ${result.estimated_cost}.`
               : null,
             result.safety_warnings.length > 0
-              ? `Safety warnings: ${result.safety_warnings.join(" ")}`
+              ? `${t("Safety warnings")}: ${result.safety_warnings.join(" ")}`
               : null,
           ]
             .filter(Boolean)
@@ -308,7 +311,7 @@ export default function ScanPage() {
 
       if (insertError) {
         setPublishError(
-          `Publishing failed: ${insertError.message}. Please try again.`
+          t("Publishing failed: {message}. Please try again.", { message: insertError.message })
         );
         return;
       }
@@ -316,7 +319,7 @@ export default function ScanPage() {
       setPublishedId(data?.id ? String(data.id) : "");
     } catch {
       setPublishError(
-        "Something went wrong while publishing. Check your connection and try again."
+        t("Something went wrong while publishing. Check your connection and try again.")
       );
     } finally {
       setIsPublishing(false);
@@ -332,21 +335,19 @@ export default function ScanPage() {
             <ScanSearch className="h-7 w-7 text-neutral-950" aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            AI Problem Scanner
+            {t("AI Problem Scanner")}
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-neutral-600">
-            Upload a photo of a problem in your community and describe what you
-            see. Shonali&apos;s AI will diagnose it, rate its severity, and
-            outline how to fix it.
+            {t("Upload a photo of a problem in your community and describe what you see. Shonali's AI will diagnose it, rate its severity, and outline how to fix it.")}
           </p>
         </div>
 
         {/* ---------- Form ---------- */}
         <Card className="mt-10 border-neutral-200 shadow-sm">
           <CardHeader>
-            <CardTitle>Describe the problem</CardTitle>
+            <CardTitle>{t("Describe the problem")}</CardTitle>
             <CardDescription>
-              A photo, a description, or both — plus where it is.
+              {t("A photo, a description, or both — plus where it is.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -354,7 +355,7 @@ export default function ScanPage() {
               {/* Photo upload */}
               <div>
                 <span className={labelClass} id="photo-label">
-                  Photo
+                  {t("Photo")}
                 </span>
                 <input
                   ref={fileInputRef}
@@ -374,14 +375,14 @@ export default function ScanPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={previewUrl}
-                      alt="Preview of the problem you uploaded"
+                      alt={t("Preview of the problem you uploaded")}
                       className="max-h-80 w-full object-cover"
                     />
                     <button
                       type="button"
                       onClick={clearPhoto}
                       disabled={isScanning}
-                      aria-label="Remove photo"
+                      aria-label={t("Remove photo")}
                       className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-neutral-950/70 text-white transition hover:bg-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-60"
                     >
                       <X className="h-5 w-5" aria-hidden="true" />
@@ -409,11 +410,11 @@ export default function ScanPage() {
                       aria-hidden="true"
                     />
                     <span className="font-semibold">
-                      Tap to upload a photo, or drag one here
+                      {t("Tap to upload a photo, or drag one here")}
                     </span>
                     <span className="flex items-center gap-1.5 text-sm text-neutral-500">
                       <Camera className="h-4 w-4" aria-hidden="true" />
-                      JPG, PNG or WebP, up to 10 MB
+                      {t("JPG, PNG or WebP, up to 10 MB")}
                     </span>
                   </button>
                 )}
@@ -422,7 +423,7 @@ export default function ScanPage() {
               {/* Description */}
               <div>
                 <label htmlFor="description" className={labelClass}>
-                  Description
+                  {t("Description")}
                 </label>
                 <textarea
                   id="description"
@@ -430,18 +431,18 @@ export default function ScanPage() {
                   onChange={(event) => setDescription(event.target.value)}
                   disabled={isScanning}
                   rows={4}
-                  placeholder="e.g. A large pothole in the middle of the road near the market entrance. Water collects in it after rain and rickshaws keep getting stuck."
+                  placeholder={t("e.g. A large pothole in the middle of the road near the market entrance. Water collects in it after rain and rickshaws keep getting stuck.")}
                   className={`${fieldClass} resize-y`}
                 />
                 <p className="mt-1.5 text-sm text-neutral-500">
-                  The more detail you give, the better the diagnosis.
+                  {t("The more detail you give, the better the diagnosis.")}
                 </p>
               </div>
 
               {/* Category */}
               <div>
                 <label htmlFor="category" className={labelClass}>
-                  Category
+                  {t("Category")}
                 </label>
                 <select
                   id="category"
@@ -450,10 +451,10 @@ export default function ScanPage() {
                   disabled={isScanning}
                   className={fieldClass}
                 >
-                  <option value="">Let the AI decide</option>
+                  <option value="">{t("Let the AI decide")}</option>
                   {CATEGORIES.map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {t(item)}
                     </option>
                   ))}
                 </select>
@@ -463,28 +464,28 @@ export default function ScanPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="country" className={labelClass}>
-                    Country
+                    {t("Country")}
                   </label>
                   <Input
                     id="country"
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
                     disabled={isScanning}
-                    placeholder="e.g. Bangladesh"
+                    placeholder={t("e.g. Bangladesh")}
                     autoComplete="country-name"
                     className="mt-1.5 focus-visible:ring-gold/50"
                   />
                 </div>
                 <div>
                   <label htmlFor="city" className={labelClass}>
-                    City
+                    {t("City")}
                   </label>
                   <Input
                     id="city"
                     value={city}
                     onChange={(event) => setCity(event.target.value)}
                     disabled={isScanning}
-                    placeholder="e.g. Sylhet"
+                    placeholder={t("e.g. Sylhet")}
                     autoComplete="address-level2"
                     className="mt-1.5 focus-visible:ring-gold/50"
                   />
@@ -494,13 +495,13 @@ export default function ScanPage() {
               {/* Coordinates */}
               <fieldset>
                 <legend className={labelClass}>
-                  Location coordinates{" "}
-                  <span className="font-normal text-neutral-500">(optional)</span>
+                  {t("Location coordinates")}{" "}
+                  <span className="font-normal text-neutral-500">{t("(optional)")}</span>
                 </legend>
                 <div className="mt-1.5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="latitude" className="sr-only">
-                      Latitude
+                      {t("Latitude")}
                     </label>
                     <Input
                       id="latitude"
@@ -508,13 +509,13 @@ export default function ScanPage() {
                       onChange={(event) => setLatitude(event.target.value)}
                       disabled={isScanning}
                       inputMode="decimal"
-                      placeholder="Latitude, e.g. 24.9045"
+                      placeholder={t("Latitude, e.g. 24.9045")}
                       className="focus-visible:ring-gold/50"
                     />
                   </div>
                   <div>
                     <label htmlFor="longitude" className="sr-only">
-                      Longitude
+                      {t("Longitude")}
                     </label>
                     <Input
                       id="longitude"
@@ -522,7 +523,7 @@ export default function ScanPage() {
                       onChange={(event) => setLongitude(event.target.value)}
                       disabled={isScanning}
                       inputMode="decimal"
-                      placeholder="Longitude, e.g. 91.8611"
+                      placeholder={t("Longitude, e.g. 91.8611")}
                       className="focus-visible:ring-gold/50"
                     />
                   </div>
@@ -544,11 +545,11 @@ export default function ScanPage() {
                     ) : (
                       <LocateFixed className="mr-2 h-4 w-4" aria-hidden="true" />
                     )}
-                    Use my location
+                    {t("Use my location")}
                   </Button>
                   <p className="flex items-center gap-1.5 text-sm text-neutral-500">
                     <MapPin className="h-4 w-4 text-gold" aria-hidden="true" />
-                    Coordinates put your problem on the community map.
+                    {t("Coordinates put your problem on the community map.")}
                   </p>
                 </div>
               </fieldset>
@@ -579,12 +580,12 @@ export default function ScanPage() {
                       className="mr-2 h-5 w-5 animate-spin"
                       aria-hidden="true"
                     />
-                    Analysing your problem…
+                    {t("Analysing your problem…")}
                   </>
                 ) : (
                   <>
                     <ImagePlus className="mr-2 h-5 w-5" aria-hidden="true" />
-                    Scan with AI
+                    {t("Scan with AI")}
                   </>
                 )}
               </Button>
@@ -599,10 +600,10 @@ export default function ScanPage() {
               <CardHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className="border-gold/40 bg-gold/15 text-neutral-900 hover:bg-gold/15">
-                    {result.category}
+                    {t(result.category)}
                   </Badge>
                   <Badge className={severityClasses(result.severity)}>
-                    {result.severity} severity
+                    {t("{severity} severity", { severity: t(result.severity) })}
                   </Badge>
                   {(city || country) && (
                     <span className="flex items-center gap-1 text-sm text-neutral-500">
@@ -622,7 +623,7 @@ export default function ScanPage() {
               <CardContent className="space-y-6">
                 {result.steps.length > 0 && (
                   <div>
-                    <h2 className="text-base font-bold">Recommended steps</h2>
+                    <h2 className="text-base font-bold">{t("Recommended steps")}</h2>
                     <ol className="mt-3 space-y-3">
                       {result.steps.map((step, index) => (
                         <li key={index} className="flex items-start gap-3">
@@ -642,7 +643,7 @@ export default function ScanPage() {
                   <div className="flex items-center gap-3 rounded-xl bg-gold/10 px-4 py-3">
                     <Coins className="h-6 w-6 shrink-0 text-gold" aria-hidden="true" />
                     <p className="text-neutral-800">
-                      <span className="font-bold">Estimated cost: </span>
+                      <span className="font-bold">{t("Estimated cost:")} </span>
                       {result.estimated_cost}
                     </p>
                   </div>
@@ -652,7 +653,7 @@ export default function ScanPage() {
                   <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                     <h2 className="flex items-center gap-2 font-bold text-amber-900">
                       <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                      Safety warnings
+                      {t("Safety warnings")}
                     </h2>
                     <ul className="mt-2 list-disc space-y-1 pl-5 text-amber-900">
                       {result.safety_warnings.map((warning, index) => (
@@ -676,12 +677,11 @@ export default function ScanPage() {
                         aria-hidden="true"
                       />
                       <div className="flex-1">
-                        <p className="font-bold">Problem published!</p>
+                        <p className="font-bold">{t("Problem published!")}</p>
                         <p className="text-sm">
-                          It is now visible to your community
                           {parseCoordinate(latitude) !== null
-                            ? " on the map and in the problems list."
-                            : " in the problems list."}
+                            ? t("It is now visible to your community on the map and in the problems list.")
+                            : t("It is now visible to your community in the problems list.")}
                         </p>
                       </div>
                       {publishedId ? (
@@ -689,14 +689,14 @@ export default function ScanPage() {
                           href={`/problems/${publishedId}`}
                           className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
                         >
-                          View problem
+                          {t("View problem")}
                         </Link>
                       ) : (
                         <Link
                           href="/problems"
                           className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
                         >
-                          View problems
+                          {t("View problems")}
                         </Link>
                       )}
                     </div>
@@ -715,19 +715,17 @@ export default function ScanPage() {
                               className="mr-2 h-5 w-5 animate-spin"
                               aria-hidden="true"
                             />
-                            Publishing…
+                            {t("Publishing…")}
                           </>
                         ) : (
                           <>
                             <MapPin className="mr-2 h-5 w-5" aria-hidden="true" />
-                            Publish problem
+                            {t("Publish problem")}
                           </>
                         )}
                       </Button>
                       <p className="mt-3 text-sm text-neutral-500">
-                        Publishing shares this problem with your community so
-                        neighbours can upvote it and offer solutions. You need
-                        to be signed in.
+                        {t("Publishing shares this problem with your community so neighbours can upvote it and offer solutions. You need to be signed in.")}
                       </p>
                       {publishError && (
                         <div
