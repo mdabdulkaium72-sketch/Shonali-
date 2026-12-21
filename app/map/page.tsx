@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, MapPin, ScanSearch } from "lucide-react";
 import { getProblems } from "@/lib/data";
+import { T } from "@/components/LanguageProvider";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -23,7 +24,7 @@ const ProblemsMap = dynamic(() => import("@/components/ProblemsMap"), {
     >
       <span className="flex items-center gap-2 font-medium">
         <MapPin className="h-5 w-5 animate-bounce text-gold" aria-hidden="true" />
-        Loading the community map…
+        <T en="Loading the community map…" />
       </span>
     </div>
   ),
@@ -65,15 +66,13 @@ export default async function MapPage() {
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-gold">
               <MapPin className="h-4 w-4" aria-hidden="true" />
-              Community map
+              <T en="Community map" />
             </p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Problems around you
+              <T en="Problems around you" />
             </h1>
             <p className="mt-3 max-w-2xl text-neutral-600">
-              Every gold pin is a problem reported by someone in the community.
-              Tap a pin to see what&apos;s wrong, then open the problem to
-              upvote it or share a solution.
+              <T en="Every gold pin is a problem reported by someone in the community. Tap a pin to see what's wrong, then open the problem to upvote it or share a solution." />
             </p>
           </div>
           <Link
@@ -81,7 +80,7 @@ export default async function MapPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-gold px-5 py-3 font-semibold text-neutral-950 shadow-lg shadow-gold/20 transition hover:bg-gold/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
           >
             <ScanSearch className="h-5 w-5" aria-hidden="true" />
-            Report a problem
+            <T en="Report a problem" />
           </Link>
         </div>
 
@@ -94,19 +93,22 @@ export default async function MapPage() {
             >
               <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-950" />
             </span>
-            Reported problem
+            <T en="Reported problem" />
           </span>
           <span className="text-sm text-neutral-600">
-            <strong className="text-neutral-900">{located.length}</strong>{" "}
-            {located.length === 1 ? "problem" : "problems"} on the map
+            <T
+              en={located.length === 1 ? "{count} problem on the map" : "{count} problems on the map"}
+              vars={{ count: located.length }}
+            />
           </span>
           <span className="text-sm text-neutral-600">
-            <strong className="text-neutral-900">{problems.length}</strong>{" "}
-            reported in total
+            <T en="{count} reported in total" vars={{ count: problems.length }} />
           </span>
           <span className="text-sm text-neutral-600">
-            <strong className="text-neutral-900">{countries.size}</strong>{" "}
-            {countries.size === 1 ? "country" : "countries"}
+            <T
+              en={countries.size === 1 ? "{count} country" : "{count} countries"}
+              vars={{ count: countries.size }}
+            />
           </span>
           {legendCategories.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">
@@ -115,7 +117,7 @@ export default async function MapPage() {
                   key={category}
                   className="border-gold/40 bg-gold/10 text-neutral-900 hover:bg-gold/10"
                 >
-                  {category} · {count}
+                  <T en={category} /> · {count}
                 </Badge>
               ))}
             </span>
@@ -130,10 +132,9 @@ export default async function MapPage() {
         {located.length === 0 && (
           <Card className="mt-6 border-gold/50 bg-gold/5">
             <CardHeader>
-              <CardTitle>No problems on the map yet</CardTitle>
+              <CardTitle><T en="No problems on the map yet" /></CardTitle>
               <CardDescription className="text-base">
-                Be the first to put a gold pin on the map. Scan a problem near
-                you, add its location, and publish it for your community.
+                <T en="Be the first to put a gold pin on the map. Scan a problem near you, add its location, and publish it for your community." />
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -142,7 +143,7 @@ export default async function MapPage() {
                 className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 font-semibold text-neutral-950 transition hover:bg-gold/90"
               >
                 <ScanSearch className="h-5 w-5" aria-hidden="true" />
-                Scan the first problem
+                <T en="Scan the first problem" />
               </Link>
             </CardContent>
           </Card>
@@ -150,16 +151,19 @@ export default async function MapPage() {
 
         {unlocatedCount > 0 && (
           <p className="mt-4 text-sm text-neutral-500">
-            {unlocatedCount}{" "}
-            {unlocatedCount === 1 ? "problem has" : "problems have"} no
-            coordinates yet, so {unlocatedCount === 1 ? "it isn't" : "they aren't"}{" "}
-            shown on the map. You can still find{" "}
-            {unlocatedCount === 1 ? "it" : "them"} in the{" "}
+            <T
+              en={
+                unlocatedCount === 1
+                  ? "{count} problem has no coordinates yet, so it isn't shown on the map. You can still find it in the"
+                  : "{count} problems have no coordinates yet, so they aren't shown on the map. You can still find them in the"
+              }
+              vars={{ count: unlocatedCount }}
+            />{" "}
             <Link
               href="/problems"
               className="font-semibold text-neutral-900 underline decoration-gold decoration-2 underline-offset-4 hover:text-gold"
             >
-              problems list
+              <T en="problems list" />
             </Link>
             .
           </p>
@@ -170,13 +174,13 @@ export default async function MapPage() {
           <section className="mt-12">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight">
-                On the map right now
+                <T en="On the map right now" />
               </h2>
               <Link
                 href="/problems"
                 className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-neutral-900 underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold"
               >
-                All problems
+                <T en="All problems" />
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -188,7 +192,7 @@ export default async function MapPage() {
                     className="block h-full rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:border-gold/60 hover:shadow-lg hover:shadow-gold/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <Badge className="border-gold/40 bg-gold/10 text-neutral-900 hover:bg-gold/10">
-                      {problem.category || "Other"}
+                      <T en={problem.category || "Other"} />
                     </Badge>
                     <h3 className="mt-3 font-bold leading-snug">
                       {problem.title}
@@ -197,7 +201,7 @@ export default async function MapPage() {
                       <MapPin className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
                       {[problem.city, problem.country]
                         .filter(Boolean)
-                        .join(", ") || "Location not specified"}
+                        .join(", ") || <T en="Location not specified" />}
                     </p>
                   </Link>
                 </li>
