@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Problem } from "@/lib/types";
+import { useLanguage, type TranslateVars } from "@/components/LanguageProvider";
 
 interface ProblemsMapProps {
   problems: Problem[];
@@ -47,13 +48,16 @@ function goldPinIcon(L: typeof Leaflet): Leaflet.DivIcon {
  * Popup built with DOM APIs and textContent so user-supplied titles/cities
  * can never inject markup into the page.
  */
-function buildPopup(problem: LocatedProblem): HTMLElement {
+function buildPopup(
+  problem: LocatedProblem,
+  t: (source: string, vars?: TranslateVars) => string
+): HTMLElement {
   const container = document.createElement("div");
   container.style.minWidth = "180px";
   container.style.fontFamily = "inherit";
 
   const category = document.createElement("span");
-  category.textContent = problem.category || "Other";
+  category.textContent = t(problem.category || "Other");
   category.style.display = "inline-block";
   category.style.padding = "2px 8px";
   category.style.borderRadius = "9999px";
@@ -86,7 +90,7 @@ function buildPopup(problem: LocatedProblem): HTMLElement {
 
   const link = document.createElement("a");
   link.href = `/problems/${encodeURIComponent(String(problem.id))}`;
-  link.textContent = "View problem →";
+  link.textContent = t("View problem →");
   link.style.display = "inline-block";
   link.style.padding = "6px 12px";
   link.style.borderRadius = "6px";
@@ -101,6 +105,7 @@ function buildPopup(problem: LocatedProblem): HTMLElement {
 }
 
 export default function ProblemsMap({ problems }: ProblemsMapProps) {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const markersRef = useRef<Leaflet.LayerGroup | null>(null);
@@ -144,7 +149,7 @@ export default function ProblemsMap({ problems }: ProblemsMapProps) {
           title: problem.title,
           alt: problem.title,
         })
-          .bindPopup(buildPopup(problem))
+          .bindPopup(buildPopup(problem, t))
           .addTo(markers);
       }
 
@@ -171,7 +176,7 @@ export default function ProblemsMap({ problems }: ProblemsMapProps) {
     return () => {
       cancelled = true;
     };
-  }, [problems]);
+  }, [problems, t]);
 
   // Tear the map down on unmount so React strict-mode remounts and route
   // changes never leave a second Leaflet instance bound to the container.
@@ -187,7 +192,7 @@ export default function ProblemsMap({ problems }: ProblemsMapProps) {
     <div
       ref={containerRef}
       role="region"
-      aria-label="Map of community problems"
+      aria-label={t("Map of community problems")}
       className="z-0 h-[60vh] min-h-[380px] w-full overflow-hidden rounded-2xl border border-neutral-200 shadow-sm [&_.leaflet-popup-content]:m-4"
     />
   );

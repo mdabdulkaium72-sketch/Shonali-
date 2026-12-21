@@ -21,6 +21,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  useLanguage,
+  type TranslateVars,
+} from "@/components/LanguageProvider";
 
 const ALL = "all";
 
@@ -44,7 +48,10 @@ const money = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-export function formatAmount(grant: Grant): string {
+export function formatAmount(
+  grant: Grant,
+  t: (source: string, vars?: TranslateVars) => string = (source) => source
+): string {
   const min = grant.amount_min;
   const max = grant.amount_max;
   if (min != null && max != null) {
@@ -52,9 +59,9 @@ export function formatAmount(grant: Grant): string {
       ? money.format(min)
       : `${money.format(min)} – ${money.format(max)}`;
   }
-  if (max != null) return `Up to ${money.format(max)}`;
-  if (min != null) return `From ${money.format(min)}`;
-  return "Amount varies";
+  if (max != null) return t("Up to {amount}", { amount: money.format(max) });
+  if (min != null) return t("From {amount}", { amount: money.format(min) });
+  return t("Amount varies");
 }
 
 interface DeadlineInfo {
@@ -63,7 +70,10 @@ interface DeadlineInfo {
   urgent: boolean;
 }
 
-function deadlineInfo(deadline: string | null): DeadlineInfo | null {
+function deadlineInfo(
+  deadline: string | null,
+  t: (source: string, vars?: TranslateVars) => string
+): DeadlineInfo | null {
   if (!deadline) return null;
   const date = new Date(deadline);
   if (Number.isNaN(date.getTime())) return null;
@@ -73,17 +83,21 @@ function deadlineInfo(deadline: string | null): DeadlineInfo | null {
     day: "numeric",
   });
   const daysLeft = Math.ceil((date.getTime() - Date.now()) / 86_400_000);
-  if (daysLeft < 0) return { label: `Closed ${formatted}`, expired: true, urgent: false };
-  if (daysLeft === 0) return { label: `Closes today · ${formatted}`, expired: false, urgent: true };
+  if (daysLeft < 0) return { label: t("Closed {date}", { date: formatted }), expired: true, urgent: false };
+  if (daysLeft === 0) return { label: t("Closes today · {date}", { date: formatted }), expired: false, urgent: true };
   return {
-    label: `${formatted} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`,
+    label: t(
+      daysLeft === 1 ? "{date} · {days} day left" : "{date} · {days} days left",
+      { date: formatted, days: daysLeft }
+    ),
     expired: false,
     urgent: daysLeft <= 30,
   };
 }
 
 function GrantCard({ grant }: { grant: Grant }) {
-  const deadline = deadlineInfo(grant.deadline);
+  const { t } = useLanguage();
+  const deadline = deadlineInfo(grant.deadline, t);
   const categories = grant.categories ?? [];
   const countries = grant.countries ?? [];
 
@@ -97,7 +111,7 @@ function GrantCard({ grant }: { grant: Grant }) {
           </p>
           {deadline?.expired && (
             <Badge className="shrink-0 border-stone-200 bg-stone-100 text-stone-600 hover:bg-stone-100">
-              Closed
+              {t("Closed")}
             </Badge>
           )}
         </div>
@@ -112,7 +126,7 @@ function GrantCard({ grant }: { grant: Grant }) {
       <CardContent className="flex-1 space-y-4">
         <p className="inline-flex items-center gap-2 text-xl font-extrabold text-foreground">
           <HandCoins className="h-5 w-5 text-gold-dark" aria-hidden="true" />
-          {formatAmount(grant)}
+          {formatAmount(grant, t)}
         </p>
 
         {categories.length > 0 && (
@@ -122,7 +136,7 @@ function GrantCard({ grant }: { grant: Grant }) {
                 key={category}
                 className="border-gold/50 bg-gold/15 font-medium text-yellow-900 hover:bg-gold/15"
               >
-                {category}
+                {t(category)}
               </Badge>
             ))}
           </div>
@@ -149,7 +163,7 @@ function GrantCard({ grant }: { grant: Grant }) {
                 className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark"
                 aria-hidden="true"
               />
-              <span>Deadline: {deadline.label}</span>
+              <span>{t("Deadline: {label}", { label: deadline.label })}</span>
             </p>
           )}
         </div>
@@ -166,7 +180,7 @@ function GrantCard({ grant }: { grant: Grant }) {
             }`}
           >
             <a href={grant.apply_url} target="_blank" rel="noreferrer">
-              {deadline?.expired ? "View grant" : "Apply now"}
+              {deadline?.expired ? t("View grant") : t("Apply now")}
               <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
             </a>
           </Button>
@@ -176,7 +190,7 @@ function GrantCard({ grant }: { grant: Grant }) {
             disabled
             className="w-full bg-stone-100 font-semibold text-stone-500"
           >
-            Application link coming soon
+            {t("Application link coming soon")}
           </Button>
         )}
       </div>
@@ -185,6 +199,7 @@ function GrantCard({ grant }: { grant: Grant }) {
 }
 
 export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const [country, setCountry] = useState(ALL);
@@ -242,8 +257,8 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search grants or providers…"
-            aria-label="Search grants"
+            placeholder={t("Search grants or providers…")}
+            aria-label={t("Search grants")}
             className="h-11 pl-9"
           />
         </div>
@@ -251,18 +266,18 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Category
+              {t("Category")}
             </span>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className={selectClass}
-              aria-label="Filter by category"
+              aria-label={t("Filter by category")}
             >
-              <option value={ALL}>All categories</option>
+              <option value={ALL}>{t("All categories")}</option>
               {categories.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {t(c)}
                 </option>
               ))}
             </select>
@@ -270,15 +285,15 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Country
+              {t("Country")}
             </span>
             <select
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               className={selectClass}
-              aria-label="Filter by country"
+              aria-label={t("Filter by country")}
             >
-              <option value={ALL}>All countries</option>
+              <option value={ALL}>{t("All countries")}</option>
               {countries.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -290,9 +305,12 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground" role="status">
-            Showing{" "}
-            <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
-            of {grants.length} {grants.length === 1 ? "grant" : "grants"}
+            {t(
+              grants.length === 1
+                ? "Showing {shown} of {total} grant"
+                : "Showing {shown} of {total} grants",
+              { shown: filtered.length, total: grants.length }
+            )}
           </p>
           {hasActiveFilters && (
             <Button
@@ -301,7 +319,7 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
               className="h-8 bg-transparent px-2 text-sm font-medium text-gold-dark shadow-none hover:bg-gold/10"
             >
               <X className="mr-1 h-4 w-4" aria-hidden="true" />
-              Clear filters
+              {t("Clear filters")}
             </Button>
           )}
         </div>
@@ -311,12 +329,12 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
         <div className="mt-10 rounded-2xl border border-dashed border-gold/50 bg-gold/5 px-6 py-14 text-center">
           <HandCoins className="mx-auto h-10 w-10 text-gold-dark" aria-hidden="true" />
           <p className="mt-4 text-lg font-semibold text-foreground">
-            No grants match your filters
+            {t("No grants match your filters")}
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             {grants.length === 0
-              ? "No grants are listed yet. Check back soon — new funding is added regularly."
-              : "Try another category or country, or clear the filters to see every grant."}
+              ? t("No grants are listed yet. Check back soon — new funding is added regularly.")
+              : t("Try another category or country, or clear the filters to see every grant.")}
           </p>
           {hasActiveFilters && (
             <Button
@@ -324,7 +342,7 @@ export default function GrantsExplorer({ grants }: { grants: Grant[] }) {
               onClick={clearFilters}
               className="mt-5 bg-gold font-semibold text-black hover:bg-gold-light"
             >
-              Clear all filters
+              {t("Clear all filters")}
             </Button>
           )}
         </div>

@@ -7,6 +7,7 @@ import { Menu, ScanLine, Sun, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -25,6 +26,7 @@ function isActive(pathname: string | null, href: string): boolean {
 }
 
 export default function Navbar() {
+  const { lang, setLang, t } = useLanguage();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -69,17 +71,50 @@ export default function Navbar() {
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
                 )}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             );
           })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          {/* Language toggle: Bangla by default, English on tap */}
+          <div
+            className="flex items-center rounded-full border border-zinc-300 p-0.5 text-sm font-semibold dark:border-zinc-700"
+            role="group"
+            aria-label="Language / ভাষা"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("bn")}
+              aria-pressed={lang === "bn"}
+              className={cn(
+                "rounded-full px-2.5 py-1 transition-colors",
+                lang === "bn"
+                  ? "bg-gold text-zinc-950"
+                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              )}
+            >
+              বাংলা
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              aria-pressed={lang === "en"}
+              className={cn(
+                "rounded-full px-2.5 py-1 transition-colors",
+                lang === "en"
+                  ? "bg-gold text-zinc-950"
+                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              )}
+            >
+              English
+            </button>
+          </div>
           <Button asChild className="hidden sm:inline-flex">
             <Link href="/scan">
               <ScanLine aria-hidden="true" />
-              Scan a Problem
+              {t("Scan a Problem")}
             </Link>
           </Button>
 
@@ -91,7 +126,7 @@ export default function Navbar() {
             className="lg:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("Close menu") : t("Open menu")}
             onClick={() => setMobileOpen((open) => !open)}
           >
             {mobileOpen ? (
@@ -126,7 +161,7 @@ export default function Navbar() {
                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
                     )}
                   >
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 </li>
               );
@@ -135,7 +170,7 @@ export default function Navbar() {
           <Button asChild className="mt-3 w-full sm:hidden">
             <Link href="/scan" onClick={() => setMobileOpen(false)}>
               <ScanLine aria-hidden="true" />
-              Scan a Problem
+              {t("Scan a Problem")}
             </Link>
           </Button>
         </nav>

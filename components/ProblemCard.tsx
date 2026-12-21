@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowBigUp, MapPin, Sun } from "lucide-react";
 
@@ -5,6 +7,7 @@ import type { Problem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useLanguage } from "@/components/LanguageProvider";
 
 function formatLabel(value: string | null | undefined): string {
   if (!value) return "";
@@ -28,6 +31,7 @@ function statusVariant(
 }
 
 export default function ProblemCard({ problem }: { problem: Problem }) {
+  const { t } = useLanguage();
   const location = [problem.city, problem.country]
     .filter((part): part is string => Boolean(part && part.trim()))
     .join(", ");
@@ -63,11 +67,11 @@ export default function ProblemCard({ problem }: { problem: Problem }) {
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
             {problem.category && (
-              <Badge variant="secondary">{formatLabel(problem.category)}</Badge>
+              <Badge variant="secondary">{t(formatLabel(problem.category))}</Badge>
             )}
             {problem.status && (
               <Badge variant={statusVariant(problem.status)}>
-                {formatLabel(problem.status)}
+                {t(formatLabel(problem.status))}
               </Badge>
             )}
           </div>
@@ -93,11 +97,11 @@ export default function ProblemCard({ problem }: { problem: Problem }) {
               )}
             >
               <MapPin className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-              <span className="truncate">{location || "Unknown"}</span>
+              <span className="truncate">{location || t("Unknown")}</span>
             </span>
             <span
               className="inline-flex shrink-0 items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300"
-              aria-label={`${problem.upvotes ?? 0} upvotes`}
+              aria-label={t("{count} upvotes", { count: problem.upvotes ?? 0 })}
             >
               <ArrowBigUp className="h-5 w-5 text-gold" aria-hidden="true" />
               {problem.upvotes ?? 0}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowBigUp, Check, Loader2 } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface UpvoteButtonProps {
   problemId: string;
@@ -11,6 +12,7 @@ interface UpvoteButtonProps {
 }
 
 export default function UpvoteButton({ problemId, initialUpvotes }: UpvoteButtonProps) {
+  const { t } = useLanguage();
   const [count, setCount] = useState(initialUpvotes ?? 0);
   const [voted, setVoted] = useState(false);
   const [pending, setPending] = useState(false);
@@ -85,8 +87,8 @@ export default function UpvoteButton({ problemId, initialUpvotes }: UpvoteButton
       }
       setError(
         err instanceof Error
-          ? `Could not save your vote: ${err.message}`
-          : "Could not save your vote. Please try again."
+          ? t("Could not save your vote: {message}", { message: err.message })
+          : t("Could not save your vote. Please try again.")
       );
     } finally {
       setPending(false);
@@ -100,7 +102,7 @@ export default function UpvoteButton({ problemId, initialUpvotes }: UpvoteButton
         onClick={handleVote}
         disabled={voted || pending}
         aria-pressed={voted}
-        aria-label={voted ? `Upvoted, ${count} upvotes` : `Upvote this problem, ${count} upvotes`}
+        aria-label={voted ? t("Upvoted, {count} upvotes", { count }) : t("Upvote this problem, {count} upvotes", { count })}
         className={
           voted
             ? "bg-gold font-semibold text-black shadow-sm hover:bg-gold disabled:opacity-100"
@@ -114,7 +116,7 @@ export default function UpvoteButton({ problemId, initialUpvotes }: UpvoteButton
         ) : (
           <ArrowBigUp className="mr-2 h-5 w-5 text-gold-dark" aria-hidden="true" />
         )}
-        {voted ? "Upvoted" : "Upvote"} · {count.toLocaleString()}
+        {voted ? t("Upvoted") : t("Upvote")} · {count.toLocaleString()}
       </Button>
       {error && (
         <p className="mt-2 text-sm text-red-600" role="alert">

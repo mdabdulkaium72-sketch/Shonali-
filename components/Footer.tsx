@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Sun } from "lucide-react";
+import { T } from "@/components/LanguageProvider";
 
 const FOOTER_COLUMNS: {
   heading: string;
@@ -54,11 +55,10 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Spot a local problem, scan it with AI, learn how other
-              communities solved it, and find the grants to fix it.
+              <T en="Spot a local problem, scan it with AI, learn how other communities solved it, and find the grants to fix it." />
             </p>
             <p className="mt-4 text-sm font-medium text-zinc-900 dark:text-zinc-50">
-              Built for communities everywhere
+              <T en="Built for communities everywhere" />
             </p>
           </div>
 
@@ -66,16 +66,16 @@ export default function Footer() {
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.heading} aria-label={column.heading}>
               <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-50">
-                {column.heading}
+                <T en={column.heading} />
               </h3>
               <ul className="mt-4 space-y-3">
                 {column.links.map((link) => (
-                  <li key={`${column.heading}-${link.href}-${link.label}`}>
+                  <li key={`$<T en={column.heading} />-${link.href}-$<T en={link.label} />`}>
                     <Link
                       href={link.href}
                       className="text-sm text-zinc-600 transition-colors hover:text-gold dark:text-zinc-400"
                     >
-                      {link.label}
+                      <T en={link.label} />
                     </Link>
                   </li>
                 ))}
@@ -86,10 +86,10 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800 sm:flex-row sm:items-center">
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            © {year} Shonali. All rights reserved.
+            <T en="© {year} Shonali. All rights reserved." vars={{ year }} />
           </p>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Built for communities everywhere
+            <T en="Built for communities everywhere" />
           </p>
         </div>
       </div>
