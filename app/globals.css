@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gold: #f5b301;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
+
+/* Leaflet map must sit below the sticky navbar */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+}
+
+.shonali-pin {
+  background: var(--gold);
+  border: 2px solid #fff;
+  border-radius: 9999px 9999px 9999px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transform: rotate(-45deg);
+}
