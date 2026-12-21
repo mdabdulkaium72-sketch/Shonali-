@@ -4,6 +4,7 @@ import { getProfiles } from "@/lib/data";
 import type { Profile } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { T } from "@/components/LanguageProvider";
 
 export const metadata: Metadata = {
   title: "Hero Leaderboard — Shonali",
@@ -73,7 +74,7 @@ function PodiumCard({ profile, rank }: { profile: Profile; rank: number }) {
         {initials(profile)}
       </div>
       <p className="mt-3 max-w-[12rem] truncate font-bold text-foreground">
-        {displayName(profile)}
+        <T en={displayName(profile)} />
       </p>
       {profile.username && profile.full_name && (
         <p className="text-sm text-muted-foreground">@{profile.username}</p>
@@ -86,13 +87,13 @@ function PodiumCard({ profile, rank }: { profile: Profile; rank: number }) {
       )}
       <Badge className="mt-2 border-gold/50 bg-gold/15 font-semibold text-yellow-900 hover:bg-gold/15">
         <Star className="mr-1 h-3.5 w-3.5 fill-gold text-gold-dark" aria-hidden="true" />
-        {(profile.hero_points ?? 0).toLocaleString()} Hero Points
+        <T en="{points} Hero Points" vars={{ points: (profile.hero_points ?? 0).toLocaleString() }} />
       </Badge>
       <div
         className={`mt-4 flex h-12 w-full items-center justify-center rounded-t-xl text-lg font-extrabold ${style.pedestal}`}
         aria-label={`Rank ${rank + 1}`}
       >
-        {style.label}
+        <T en={style.label} />
       </div>
     </div>
   );
@@ -110,24 +111,22 @@ export default async function LeaderboardPage() {
       <header className="mb-10 text-center">
         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
           <Trophy className="h-4 w-4" aria-hidden="true" />
-          Shonali Heroes
+          <T en="Shonali Heroes" />
         </p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          Hero Leaderboard
+          <T en="Hero Leaderboard" />
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground">
-          Heroes earn points by reporting problems, sharing solutions that
-          work, and helping their communities shine.
+          <T en="Heroes earn points by reporting problems, sharing solutions that work, and helping their communities shine." />
         </p>
       </header>
 
       {profiles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gold/50 bg-gold/5 px-6 py-14 text-center">
           <Trophy className="mx-auto h-10 w-10 text-gold-dark" aria-hidden="true" />
-          <p className="mt-4 text-lg font-semibold text-foreground">No heroes yet</p>
+          <p className="mt-4 text-lg font-semibold text-foreground"><T en="No heroes yet" /></p>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Report a problem or share a solution to become the first name on
-            the leaderboard.
+            <T en="Report a problem or share a solution to become the first name on the leaderboard." />
           </p>
         </div>
       ) : (
@@ -151,22 +150,22 @@ export default async function LeaderboardPage() {
                     <thead>
                       <tr className="border-b border-border bg-gold/10 text-xs uppercase tracking-wide text-yellow-900">
                         <th scope="col" className="px-4 py-3 font-bold sm:px-6">
-                          Rank
+                          <T en="Rank" />
                         </th>
                         <th scope="col" className="px-4 py-3 font-bold sm:px-6">
-                          Hero
+                          <T en="Hero" />
                         </th>
                         <th
                           scope="col"
                           className="hidden px-4 py-3 font-bold sm:table-cell sm:px-6"
                         >
-                          Location
+                          <T en="Location" />
                         </th>
                         <th
                           scope="col"
                           className="px-4 py-3 text-right font-bold sm:px-6"
                         >
-                          Hero Points
+                          <T en="Hero Points" />
                         </th>
                       </tr>
                     </thead>
@@ -201,7 +200,7 @@ export default async function LeaderboardPage() {
                                 </span>
                                 <span className="min-w-0">
                                   <span className="block truncate font-semibold text-foreground">
-                                    {displayName(profile)}
+                                    <T en={displayName(profile)} />
                                   </span>
                                   {profile.username && profile.full_name && (
                                     <span className="block truncate text-xs text-muted-foreground">
@@ -238,7 +237,7 @@ export default async function LeaderboardPage() {
             </Card>
             {rest.length === 0 && profiles.length > 0 && (
               <p className="mt-4 text-center text-sm text-muted-foreground">
-                The podium is set — report a problem to join the ranking.
+                <T en="The podium is set — report a problem to join the ranking." />
               </p>
             )}
           </section>
