@@ -84,6 +84,7 @@ export default function ScanPage() {
   const [isLocating, setIsLocating] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Revoke the object URL whenever the preview changes or the page unmounts.
@@ -121,6 +122,7 @@ export default function ScanPage() {
   function clearPhoto() {
     handlePhotoChange(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
   }
 
   function handleUseMyLocation() {
@@ -369,6 +371,21 @@ export default function ScanPage() {
                     handlePhotoChange(event.target.files?.[0] ?? null)
                   }
                 />
+                {/* Camera capture: capture="environment" opens the phone's
+                    rear camera directly on mobile browsers. */}
+                <input
+                  ref={cameraInputRef}
+                  id="photo-camera"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  aria-labelledby="photo-label"
+                  disabled={isScanning}
+                  onChange={(event) =>
+                    handlePhotoChange(event.target.files?.[0] ?? null)
+                  }
+                />
                 {previewUrl ? (
                   <div className="relative mt-1.5 overflow-hidden rounded-xl border border-neutral-200">
                     {/* Local object-URL preview; next/image cannot optimise blob URLs. */}
@@ -394,16 +411,13 @@ export default function ScanPage() {
                     )}
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={isScanning}
-                    onClick={() => fileInputRef.current?.click()}
+                  <div
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
                       event.preventDefault();
                       handlePhotoChange(event.dataTransfer.files?.[0] ?? null);
                     }}
-                    className="mt-1.5 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 bg-white px-4 py-10 text-center transition hover:border-gold hover:bg-gold/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-1.5 flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-neutral-300 bg-white px-4 py-8 text-center transition hover:border-gold hover:bg-gold/5"
                   >
                     <UploadCloud
                       className="h-10 w-10 text-gold"
@@ -412,11 +426,30 @@ export default function ScanPage() {
                     <span className="font-semibold">
                       {t("Tap to upload a photo, or drag one here")}
                     </span>
-                    <span className="flex items-center gap-1.5 text-sm text-neutral-500">
-                      <Camera className="h-4 w-4" aria-hidden="true" />
+                    <div className="flex w-full flex-col gap-2 sm:flex-row">
+                      <button
+                        type="button"
+                        disabled={isScanning}
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-3 font-semibold text-neutral-950 transition hover:bg-gold/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <Camera className="h-5 w-5" aria-hidden="true" />
+                        {t("Take a photo with camera")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isScanning}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-3 font-semibold text-neutral-900 transition hover:border-gold hover:bg-gold/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                        {t("Choose photo from gallery")}
+                      </button>
+                    </div>
+                    <span className="text-sm text-neutral-500">
                       {t("JPG, PNG or WebP, up to 10 MB")}
                     </span>
-                  </button>
+                  </div>
                 )}
               </div>
 
