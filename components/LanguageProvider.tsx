@@ -141,6 +141,8 @@ const BN: Record<string, string> = {
   "Remove photo": "ছবি সরান",
   "Tap to upload a photo, or drag one here":
     "ছবি আপলোড করতে ট্যাপ করুন, বা এখানে টেনে আনুন",
+  "Take a photo with camera": "ক্যামেরা দিয়ে ছবি তুলুন",
+  "Choose photo from gallery": "গ্যালারি থেকে ছবি দিন",
   "JPG, PNG or WebP, up to 10 MB": "JPG, PNG বা WebP, সর্বোচ্চ ১০ MB",
   Description: "বিবরণ",
   "e.g. A large pothole in the middle of the road near the market entrance. Water collects in it after rain and rickshaws keep getting stuck.":
